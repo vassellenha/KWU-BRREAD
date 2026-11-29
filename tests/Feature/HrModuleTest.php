@@ -197,4 +197,23 @@ class HrModuleTest extends TestCase
 
         $this->assertSame(9, Employee::count());
     }
+
+    public function test_the_atmint_migration_leaves_a_new_database_alone_and_adds_both_next_to_an_existing_roster(): void
+    {
+        $migration = require database_path('migrations/2026_11_27_080000_add_atmint_rusdi_and_gatot_to_employees.php');
+
+        // a fresh install or the test suite has no roster yet, so nothing is added before the seeder runs
+        $this->assertSame(0, Employee::count());
+        $migration->up();
+        $this->assertSame(0, Employee::count());
+
+        Employee::create(['name' => 'Rizky Sandi Pratama', 'position' => 'Ketua', 'rotation_order' => 1, 'is_active' => true]);
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame(
+            ['Rizky Sandi Pratama', 'Atmint Rusdi', 'Atmint Gatot'],
+            Employee::orderBy('rotation_order')->pluck('name')->all(),
+        );
+    }
 }

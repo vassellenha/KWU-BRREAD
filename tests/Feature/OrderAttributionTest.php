@@ -103,9 +103,9 @@ class OrderAttributionTest extends TestCase
 
     public function test_the_sales_report_ranks_atmints_and_sales_people(): void
     {
-        $this->place('A', 'Atmint Amba')->update(['sold_by' => 'Jordan']);
-        $this->place('B', 'Atmint Amba')->update(['sold_by' => 'Jordan']);
-        $this->place('C', 'Atmint Chicarron');
+        $this->place('Pembeli Alfa', 'Atmint Amba')->update(['sold_by' => 'Jordan']);
+        $this->place('Pembeli Beta', 'Atmint Amba')->update(['sold_by' => 'Jordan']);
+        $this->place('Pembeli Gamma', 'Atmint Chicarron');
 
         $today = CarbonImmutable::today();
         $report = app(SalesReport::class)->build($today, $today);

@@ -554,7 +554,7 @@ Open http://localhost:8080. The container migrates and seeds the database every 
 php artisan test
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) builds the assets and runs the suite on every push to `main` and on every pull request, and the badge at the top shows the result.
+GitHub Actions (`.github/workflows/ci.yml`) builds the assets and runs the suite on every push to `main` and on every pull request, and the badge at the top shows the result. The suite starts every test from a fresh database, so a data migration that adds rows to a table the seeders also fill (the two Atmint employees in `2026_11_27_080000_add_atmint_rusdi_and_gatot_to_employees.php`) only runs when that table already has rows, and the test that checks it is in `HrModuleTest`. A test that places an order through the API must use a real customer name (letters, spaces and `. ' -`, at least two characters), because checkout refuses anything else.
 
 CI fails on any PHPUnit warning, not only on failed tests, so a data provider must pass exactly as many arguments as its test method accepts.
 
