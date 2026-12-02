@@ -32,6 +32,7 @@ class OrderController extends Controller
             'customer_name' => ['required', 'string', 'max:255', new PersonName],
             'customer_phone' => ['required', 'string', 'max:30', new PhoneNumber],
             'admin_name' => ['nullable', 'string', 'max:80'],
+            'pay_on_pickup' => ['sometimes', 'boolean'],
             'items' => ['required', 'list', 'min:1', 'max:20'],
             'items.*' => ['required', 'array'],
             'items.*.component_ids' => ['required', 'list', 'min:2', 'max:10'],
@@ -45,7 +46,10 @@ class OrderController extends Controller
         $items = array_values($validated['items']);
 
         // The atmint the customer is about to chat with. Only a name that is really on the list is kept.
-        $chatAdmin = collect(ContactInfo::get()['whatsapp_links'])->pluck('name')->first(fn (string $name) => $name === ($validated['admin_name'] ?? null));
+        $payOnPickup = (bool) ($validated['pay_on_pickup'] ?? false);
+        $chatAdmin = $payOnPickup
+            ? null
+            : collect(ContactInfo::get()['whatsapp_links'])->pluck('name')->first(fn (string $name) => $name === ($validated['admin_name'] ?? null));
 
         // Tally total units needed per component across every creation, multiplied by its cart quantity.
         $quantityNeeded = [];
@@ -55,7 +59,7 @@ class OrderController extends Controller
             }
         }
 
-        $order = DB::transaction(function () use ($validated, $items, $quantityNeeded, $chatAdmin) {
+        $order = DB::transaction(function () use ($validated, $items, $quantityNeeded, $chatAdmin, $payOnPickup) {
             // Lock the rows for the duration of the transaction so two customers racing
             // for the last unit of something can never both succeed.
             $components = Component::whereIn('id', array_keys($quantityNeeded))
@@ -86,6 +90,9 @@ class OrderController extends Controller
                 'customer_name' => $validated['customer_name'],
                 'customer_phone' => $validated['customer_phone'],
                 'chat_admin' => $chatAdmin,
+                'pay_on_pickup' => $payOnPickup,
+                // Pay at the counter: no chat to wait for, so the customer's tracking link is live from the start.
+                'confirmation_token' => $payOnPickup ? Str::random(32) : null,
             ]);
 
             foreach ($items as $creationIndex => $item) {
@@ -115,6 +122,7 @@ class OrderController extends Controller
             'success' => true,
             'order_number' => $order->order_number,
             'total_price' => $order->total_price,
+            'status_url' => $order->public_status_url,
         ], 201);
     }
 }

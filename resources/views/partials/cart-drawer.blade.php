@@ -52,6 +52,15 @@
                 <p class="font-body-sm text-body-sm text-on-primary-container/90 mt-1">
                     Order number: <span class="font-mono font-bold" x-text="orderSuccess"></span>
                 </p>
+                <template x-if="statusUrl">
+                    <div class="mt-space-sm">
+                        <p class="font-body-sm text-body-sm text-on-primary-container/90">Taking you to your order status. Pay at the counter when you pick it up.</p>
+                        <a :href="statusUrl" class="press-scale mt-space-xs inline-flex items-center gap-space-xs rounded-full bg-on-primary-container px-space-lg py-space-xs font-label-lg text-label-lg text-primary-container">
+                            <span class="material-symbols-outlined text-[18px]">monitoring</span>
+                            Track my order
+                        </a>
+                    </div>
+                </template>
                 <template x-if="waUrl">
                     <div class="mt-space-sm">
                         <p class="font-body-sm text-body-sm text-on-primary-container/90">Opening WhatsApp so you can confirm with the shop. Just press send.</p>
@@ -61,7 +70,7 @@
                         </a>
                     </div>
                 </template>
-                <p x-show="!waUrl" class="font-body-sm text-body-sm text-on-primary-container/90 mt-1">The shop will message you on WhatsApp to confirm and arrange payment.</p>
+                <p x-show="!waUrl && !statusUrl" class="font-body-sm text-body-sm text-on-primary-container/90 mt-1">The shop will message you on WhatsApp to confirm and arrange payment.</p>
                 <button type="button" @click="close()" class="mt-space-md font-label-lg text-label-lg text-on-primary-container underline decoration-on-primary-container/50 underline-offset-2 hover:decoration-on-primary-container transition-colors duration-200">
                     Keep browsing
                 </button>
@@ -214,7 +223,7 @@
                     <span class="material-symbols-outlined text-[26px]">verified_user</span>
                 </span>
                 <h2 id="order-confirm-title" class="font-headline-sm text-headline-sm text-on-surface">Is this correct?</h2>
-                <p class="font-body-sm text-body-sm text-on-surface-variant">Check your details. After you confirm, WhatsApp opens with your order ready to send to the shop.</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Check your details. Chat with the shop on WhatsApp, or choose pay at pickup to skip the chat and follow your order on its status page.</p>
             </div>
 
             <dl class="flex flex-col gap-space-xs">
@@ -261,6 +270,15 @@
                         <span x-text="/^[+\d]/.test(admin.name) ? 'Confirm and chat on WhatsApp' : 'Confirm and chat ' + admin.name"></span>
                     </button>
                 </template>
+                {{-- Pay at pickup: no chat, the order goes straight to its tracking page. --}}
+                <button
+                    type="button"
+                    @click="checkout(null, true)"
+                    class="w-full flex items-center justify-center gap-space-xs rounded-full bg-secondary-container px-space-lg py-space-sm font-label-lg text-label-lg text-on-secondary-container transition-[opacity,transform] duration-200 hover:opacity-95 active:translate-y-[2px]"
+                >
+                    <span class="material-symbols-outlined text-[20px]">payments</span>
+                    Pay at pickup
+                </button>
                 <button
                     type="button"
                     @click="confirming = false; $nextTick(() => document.getElementById('cart-name')?.focus())"

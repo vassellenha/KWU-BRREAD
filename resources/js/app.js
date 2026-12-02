@@ -880,6 +880,8 @@ Alpine.data('cartDrawer', () => ({
     // The shop's WhatsApp link from Contact in the panel ("" until the superadmin sets a number).
     admins: [],
     waUrl: '',
+    // Pay at pickup: the customer's live tracking link, set when the order skips the WhatsApp chat.
+    statusUrl: '',
 
     formatPrice,
 
@@ -905,6 +907,7 @@ Alpine.data('cartDrawer', () => ({
             if (this.orderSuccess) {
                 this.orderSuccess = null;
                 this.waUrl = '';
+                this.statusUrl = '';
                 this.customerName = '';
                 this.customerPhone = '';
             }
@@ -1023,7 +1026,8 @@ Alpine.data('cartDrawer', () => ({
     },
 
     // admin is the one the customer picked ({ name, url, style }), or null when no number is set.
-    async checkout(admin = null) {
+    // payOnPickup: no WhatsApp chat; the order is placed and the customer lands on the tracking page straight away.
+    async checkout(admin = null, payOnPickup = false) {
         const cart = Alpine.store('cart');
         this.errorMessage = '';
         this.confirming = false;
@@ -1053,13 +1057,23 @@ Alpine.data('cartDrawer', () => ({
             const res = await axios.post('/api/orders', {
                 customer_name: this.customerName,
                 customer_phone: this.customerPhone,
-                admin_name: admin?.name ?? null,
+                admin_name: payOnPickup ? null : (admin?.name ?? null),
+                pay_on_pickup: payOnPickup,
                 items: cart.toApiItems(),
             });
             this.orderSuccess = res.data.order_number;
             window.brreadSfx?.play('marimba');
-            this.waUrl = this.buildWaUrl(admin, res.data.order_number, res.data.total_price, name, phone, orderedItems);
+            this.waUrl = payOnPickup ? '' : this.buildWaUrl(admin, res.data.order_number, res.data.total_price, name, phone, orderedItems);
+            this.statusUrl = payOnPickup ? (res.data.status_url ?? '') : '';
             cart.clear();
+
+            // Pay at pickup: straight to the monitoring page. The card keeps a link in case the redirect does not happen.
+            if (this.statusUrl) {
+                setTimeout(() => {
+                    window.location.href = this.statusUrl;
+                }, 700);
+                return;
+            }
 
             // The order is in; the customer now confirms it with the shop on WhatsApp. A short pause lets the
             // "Order placed" card show first, and the card keeps a link in case the redirect does not happen.

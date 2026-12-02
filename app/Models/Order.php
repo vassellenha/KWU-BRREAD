@@ -40,6 +40,7 @@ class Order extends Model
         'customer_name',
         'customer_phone',
         'chat_admin',
+        'pay_on_pickup',
         'sold_by',
         'rating',
         'review_text',
@@ -61,6 +62,7 @@ class Order extends Model
         'review_hidden_at' => 'datetime',
         'review_pinned_at' => 'datetime',
         'rating' => 'integer',
+        'pay_on_pickup' => 'boolean',
     ];
 
     public function orderItems(): HasMany

@@ -153,7 +153,8 @@ class OrderManagementController extends Controller
 
             $order->update([
                 'status' => Order::STATUS_CONFIRMED,
-                'confirmation_token' => Str::random(32),
+                // A pay-at-the-counter order already has its link (the customer is looking at it), so it is kept.
+                'confirmation_token' => $order->confirmation_token ?: Str::random(32),
                 'confirmed_at' => now(),
             ]);
 

@@ -218,12 +218,16 @@
                                     @endif
                                 @elseif ($order->isConfirmed())
                                     <b>Pesananmu udah masuk!</b>
-                                    Selesaikan pembayaran lewat chat WhatsApp dengan admin (QRIS atau metode lain). Begitu admin mencatat pembayaranmu, halaman ini ikut berubah.
+                                    @if ($order->pay_on_pickup)
+                                        Bayar langsung di tempat saat ambil pesanan. Begitu kasir mencatat pembayaranmu, halaman ini ikut berubah.
+                                    @else
+                                        Selesaikan pembayaran lewat chat WhatsApp dengan admin (QRIS atau metode lain). Begitu admin mencatat pembayaranmu, halaman ini ikut berubah.
+                                    @endif
                                 @elseif ($order->isCancelled())
                                     <b>Pesanan ini dibatalkan.</b>
                                     Stok bahannya sudah dikembalikan ke gudang.
                                 @else
-                                    <b>Admin lagi ngecek pesananmu</b>
+                                    <b>{{ $order->pay_on_pickup ? 'Pesananmu udah masuk, tinggal nunggu dikonfirmasi toko' : 'Admin lagi ngecek pesananmu' }}</b>
                                     <span class="os-dots" aria-hidden="true"><span></span><span></span><span></span></span>
                                     <span class="block">Sudah menunggu <b x-text="waited">beberapa saat</b>. Halaman ini bisa kamu muat ulang kapan saja.</span>
                                 @endif

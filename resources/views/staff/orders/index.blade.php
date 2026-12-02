@@ -259,6 +259,12 @@
                                     <span>{{ $order->customer_phone }}</span>
                                 </a>
                                 {{-- Saves as soon as a value changes: no extra button to hunt for. --}}
+                                @if ($order->pay_on_pickup)
+                                    <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-container/15 px-2 py-0.5 text-[11px] font-semibold text-primary" title="Pembeli pilih bayar di tempat, tidak lewat chat">
+                                        <span class="material-symbols-outlined text-[14px]">payments</span>
+                                        Bayar di tempat
+                                    </span>
+                                @endif
                                 <form method="POST" action="{{ route('staff.orders.attribution', $order) }}" x-data class="mt-2.5 space-y-1.5">
                                     @csrf
                                     <label for="chat-admin-{{ $order->id }}" class="sr-only">Chat via atmint untuk pesanan #{{ $order->order_number }}</label>
