@@ -35,7 +35,7 @@
     @endif
 
     {{-- STAT SUMMARY CARDS --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-space-md mb-space-lg">
         {{-- Total Orders --}}
         <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 p-space-md shadow-sm">
             <div class="flex items-center justify-between mb-2">
@@ -48,6 +48,23 @@
                 {{ number_format($stats['total'], 0, ',', '.') }}
             </p>
             <span class="text-[11px] text-on-surface-variant mt-0.5 block">Semua riwayat pesanan</span>
+        </div>
+
+        {{-- Total ice cream sandwiches sold (cancelled orders left out) --}}
+        <div class="col-span-2 lg:col-span-1 bg-surface-container-lowest rounded-xl border border-primary/40 p-space-md shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <span class="font-label-md text-label-md text-primary uppercase tracking-wider font-semibold">Eskrim Terjual</span>
+                <span class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]">icecream</span>
+                </span>
+            </div>
+            <p class="font-headline-sm text-headline-sm text-on-surface font-extrabold tabular-nums">
+                {{ number_format($stats['sandwiches'], 0, ',', '.') }}
+                <span class="text-[12px] font-bold text-on-surface-variant">sandwich</span>
+            </p>
+            <span class="text-[11px] text-on-surface-variant mt-0.5 block">
+                {{ number_format($stats['sandwiches_paid'], 0, ',', '.') }} sudah dibayar · {{ number_format($stats['sandwiches'] - $stats['sandwiches_paid'], 0, ',', '.') }} belum
+            </span>
         </div>
 
         {{-- Pending Confirmation --}}

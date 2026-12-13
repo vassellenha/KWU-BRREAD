@@ -99,6 +99,8 @@ class OrderManagementController extends Controller
 
         // Per pickup day (cancelled orders left out): how many orders and sandwiches to prepare, and for whom.
         $active = Order::with('orderItems')->where('status', '!=', Order::STATUS_CANCELLED)->get();
+        $stats['sandwiches'] = $active->sum(fn (Order $order) => $order->sandwichCount());
+        $stats['sandwiches_paid'] = $active->whereNotNull('paid_at')->sum(fn (Order $order) => $order->sandwichCount());
         $today = now()->toDateString();
         $pickupDays = $active->whereNotNull('pickup_on')
             ->groupBy(fn (Order $order) => $order->pickup_on->toDateString())
