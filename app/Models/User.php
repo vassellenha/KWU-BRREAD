@@ -90,9 +90,17 @@ class User extends Authenticatable
         return $this->hasRole(self::ROLE_ADMIN);
     }
 
+    /**
+     * Whether a module is switched off on the web (see config/staff.php).
+     */
+    public static function isModuleHidden(string $module): bool
+    {
+        return in_array($module, config('staff.hidden_modules', []), true);
+    }
+
     public function canAccessModule(string $module): bool
     {
-        return $this->hasRole(...self::MODULE_ROLES[$module]);
+        return ! self::isModuleHidden($module) && $this->hasRole(...self::MODULE_ROLES[$module]);
     }
 
     /**

@@ -69,12 +69,14 @@ Route::prefix('staff')->name('staff.')->middleware('auth')->group(function () us
         Route::delete('/{order}', [OrderManagementController::class, 'destroy'])->middleware('role:'.User::ROLE_ADMIN)->name('destroy');
     });
 
-    Route::middleware($rolesFor(User::MODULE_MRP))->prefix('mrp')->name('mrp.')->group(function () {
-        Route::get('/', [MrpController::class, 'index'])->name('index');
-        Route::post('/bulk', [MrpController::class, 'bulkAdjust'])->middleware('throttle:30,1')->name('bulk');
-        Route::post('/{component}/adjust', [MrpController::class, 'adjustStock'])->name('adjust');
-        Route::get('/movements', [MrpController::class, 'movements'])->name('movements');
-    });
+    if (! User::isModuleHidden(User::MODULE_MRP)) {
+        Route::middleware($rolesFor(User::MODULE_MRP))->prefix('mrp')->name('mrp.')->group(function () {
+            Route::get('/', [MrpController::class, 'index'])->name('index');
+            Route::post('/bulk', [MrpController::class, 'bulkAdjust'])->middleware('throttle:30,1')->name('bulk');
+            Route::post('/{component}/adjust', [MrpController::class, 'adjustStock'])->name('adjust');
+            Route::get('/movements', [MrpController::class, 'movements'])->name('movements');
+        });
+    }
 
     Route::middleware($rolesFor(User::MODULE_MENU))->prefix('menu')->name('menu.')->group(function () {
         Route::get('/', [MenuController::class, 'index'])->name('index');
@@ -102,16 +104,20 @@ Route::prefix('staff')->name('staff.')->middleware('auth')->group(function () us
         Route::post('/{employee}/toggle', [HrController::class, 'toggleActive'])->name('toggle');
     });
 
-    Route::middleware($rolesFor(User::MODULE_ACCOUNTING))->prefix('accounting')->name('accounting.')->group(function () {
-        Route::get('/', [AccountingController::class, 'index'])->name('index');
-        Route::get('/export', [AccountingController::class, 'export'])->name('export');
-        Route::post('/expenses', [AccountingController::class, 'storeExpense'])->name('expenses.store');
-        Route::delete('/expenses/{expense}', [AccountingController::class, 'destroyExpense'])->name('expenses.destroy');
-    });
+    if (! User::isModuleHidden(User::MODULE_ACCOUNTING)) {
+        Route::middleware($rolesFor(User::MODULE_ACCOUNTING))->prefix('accounting')->name('accounting.')->group(function () {
+            Route::get('/', [AccountingController::class, 'index'])->name('index');
+            Route::get('/export', [AccountingController::class, 'export'])->name('export');
+            Route::post('/expenses', [AccountingController::class, 'storeExpense'])->name('expenses.store');
+            Route::delete('/expenses/{expense}', [AccountingController::class, 'destroyExpense'])->name('expenses.destroy');
+        });
+    }
 
-    Route::middleware($rolesFor(User::MODULE_SALES))->prefix('sales')->name('sales.')->group(function () {
-        Route::get('/', [SalesController::class, 'index'])->name('index');
-    });
+    if (! User::isModuleHidden(User::MODULE_SALES)) {
+        Route::middleware($rolesFor(User::MODULE_SALES))->prefix('sales')->name('sales.')->group(function () {
+            Route::get('/', [SalesController::class, 'index'])->name('index');
+        });
+    }
 
     Route::middleware($rolesFor(User::MODULE_SITE))->prefix('site')->name('site.')->group(function () {
         Route::get('/', [SiteController::class, 'index'])->name('index');

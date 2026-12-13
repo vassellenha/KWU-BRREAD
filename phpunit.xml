@@ -20,6 +20,7 @@
     <php>
         <env name="APP_ENV" value="testing"/>
         <env name="LOGIN_CAPTCHA" value="false"/>
+        <env name="STAFF_HIDDEN_MODULES" value=""/>
         <env name="LOGIN_PRANK" value="false"/>
         <env name="HONEYPOT_TRAP" value="false"/>
         <env name="GEOIP_ENABLED" value="false"/>

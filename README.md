@@ -26,7 +26,7 @@
 
 Brread! sells ice cream sandwiches: one slice of soft bread folded around a slab of ice cream, the way an Uncle cart does it on Orchard Road. Customers design each sandwich in a live builder and order it from the storefront.
 
-The same app contains the back office. Staff sign in to a portal that tracks ingredient stock, employees, cash flow and sales, and every order a customer places feeds all four.
+The same app contains the back office. Staff sign in to a portal that tracks ingredient stock, employees, cash flow and sales, and every order a customer places feeds all four. Stock (MRP), Accounting and Sales are currently switched off on the live site through `config/staff.php`; their code and data stay in place, and `STAFF_HIDDEN_MODULES=` (empty) turns them back on.
 
 ### From bread to doorstep
 
