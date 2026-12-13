@@ -144,7 +144,7 @@
     @php
         $todayKey = now()->toDateString();
         $selectedDay = $pickupDays->firstWhere('date', $pickup);
-        $filtersOn = $pickup !== '' || $atmint !== '' || $search !== '';
+        $filtersOn = $pickup !== '' || $paid !== '' || $atmint !== '' || $search !== '';
         $selectClasses = $fieldClasses.' pr-8';
     @endphp
     <form method="GET" action="{{ route('staff.orders.index') }}" x-data class="mb-space-md flex flex-wrap items-center gap-space-xs">
@@ -163,6 +163,21 @@
                 @endforeach
                 @if ($unscheduled > 0)
                     <option value="none" @selected($pickup === 'none')>Belum ada tanggal · {{ $unscheduled }} pesanan</option>
+                @endif
+            </select>
+        @endif
+
+        @if ($paidDays->isNotEmpty() || $unpaid > 0 || $paid !== '')
+            <label for="filter-paid" class="sr-only">Tanggal bayar</label>
+            <select id="filter-paid" name="paid" @change="$el.form.requestSubmit()" class="{{ $selectClasses }} {{ $paid !== '' ? 'border-primary text-primary font-semibold' : '' }}">
+                <option value="">Semua tanggal bayar</option>
+                @foreach ($paidDays as $day)
+                    <option value="{{ $day['date'] }}" @selected($paid === $day['date'])>
+                        {{ \Illuminate\Support\Carbon::parse($day['date'])->locale('id')->translatedFormat('D, j M Y') }}{{ $day['date'] === $todayKey ? ' (hari ini)' : '' }} · {{ $day['orders'] }} pesanan · Rp {{ number_format($day['total'], 0, ',', '.') }}
+                    </option>
+                @endforeach
+                @if ($unpaid > 0)
+                    <option value="none" @selected($paid === 'none')>Belum dibayar · {{ $unpaid }} pesanan</option>
                 @endif
             </select>
         @endif

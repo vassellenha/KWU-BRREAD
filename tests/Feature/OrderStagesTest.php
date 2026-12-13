@@ -90,6 +90,27 @@ class OrderStagesTest extends TestCase
         $this->assertSame(now()->toDateString(), $order->fresh()->paid_at->toDateString());
     }
 
+    public function test_orders_can_be_filtered_by_payment_date(): void
+    {
+        $paidToday = $this->order(Order::STATUS_PAID);
+        $paidToday->forceFill(['paid_at' => now()])->save();
+        $paidBefore = $this->order(Order::STATUS_PAID);
+        $paidBefore->forceFill(['paid_at' => now()->subDays(2)])->save();
+        $unpaid = $this->order(Order::STATUS_CONFIRMED);
+        $staff = $this->staff();
+
+        $this->actingAs($staff)->get(route('staff.orders.index', ['paid' => now()->toDateString()]))
+            ->assertOk()
+            ->assertSee($paidToday->order_number)
+            ->assertDontSee($paidBefore->order_number)
+            ->assertDontSee($unpaid->order_number);
+
+        $this->actingAs($staff)->get(route('staff.orders.index', ['paid' => 'none']))
+            ->assertOk()
+            ->assertSee($unpaid->order_number)
+            ->assertDontSee($paidToday->order_number);
+    }
+
     public function test_steps_cannot_be_skipped(): void
     {
         $staff = $this->staff();

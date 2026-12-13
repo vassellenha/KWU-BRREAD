@@ -29,6 +29,10 @@ class OrderManagementController extends Controller
         $pickup = (string) $request->query('pickup', '');
         $pickup = ($pickup === 'none' || (preg_match('/^\d{4}-\d{2}-\d{2}$/', $pickup) && strtotime($pickup) !== false)) ? $pickup : '';
 
+        // The day staff marked the order paid (Y-m-d), or "none" for orders not paid yet; anything else shows every day.
+        $paid = (string) $request->query('paid', '');
+        $paid = ($paid === 'none' || (preg_match('/^\d{4}-\d{2}-\d{2}$/', $paid) && strtotime($paid) !== false)) ? $paid : '';
+
         // The atmint the customer chatted with, or "none" for orders where nobody recorded it.
         $atmint = trim((string) $request->query('atmint', ''));
         $atmint = mb_substr($atmint, 0, 80);
@@ -53,6 +57,12 @@ class OrderManagementController extends Controller
             $query->whereNull('pickup_on');
         } elseif ($pickup !== '') {
             $query->whereDate('pickup_on', $pickup);
+        }
+
+        if ($paid === 'none') {
+            $query->whereNull('paid_at');
+        } elseif ($paid !== '') {
+            $query->whereDate('paid_at', $paid);
         }
 
         if ($atmint === 'none') {
@@ -103,6 +113,18 @@ class OrderManagementController extends Controller
             ->values();
         $unscheduled = $active->whereNull('pickup_on')->count();
 
+        // Per payment day (cancelled orders left out): when staff clicked "Sudah Dibayar", newest day first.
+        $paidDays = $active->whereNotNull('paid_at')
+            ->groupBy(fn (Order $order) => $order->paid_at->toDateString())
+            ->sortKeysDesc()
+            ->map(fn ($group, $date) => [
+                'date' => $date,
+                'orders' => $group->count(),
+                'total' => $group->sum(fn (Order $order) => $order->total_price),
+            ])
+            ->values();
+        $unpaid = $active->whereNull('paid_at')->count();
+
         // Per atmint (cancelled orders left out): who holds how many orders. Names on the list come first.
         $atmintNames = collect(ContactInfo::get()['whatsapp_links'])->pluck('name')->unique()->values();
         $atmintChips = $active->whereNotNull('chat_admin')
@@ -114,6 +136,9 @@ class OrderManagementController extends Controller
 
         return view('staff.orders.index', [
             'pickup' => $pickup,
+            'paid' => $paid,
+            'paidDays' => $paidDays,
+            'unpaid' => $unpaid,
             'atmint' => $atmint,
             'atmintNames' => $atmintNames,
             'hrNames' => $this->hrNames(),
