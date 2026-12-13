@@ -57,6 +57,39 @@ class OrderStagesTest extends TestCase
         $this->assertNotNull($order->fresh()->ready_at);
     }
 
+    public function test_mark_paid_records_the_chosen_payment_date(): void
+    {
+        $order = $this->order(Order::STATUS_CONFIRMED);
+        $staff = $this->staff();
+        $today = now()->toDateString();
+
+        $this->actingAs($staff)->post(route('staff.orders.paid', $order), ['paid_on' => $today])->assertSessionHas('success');
+
+        $this->assertSame(Order::STATUS_PAID, $order->fresh()->status);
+        $this->assertSame($today, $order->fresh()->paid_at->toDateString());
+    }
+
+    public function test_mark_paid_rejects_a_future_payment_date(): void
+    {
+        $order = $this->order(Order::STATUS_CONFIRMED);
+
+        $this->actingAs($this->staff())
+            ->post(route('staff.orders.paid', $order), ['paid_on' => now()->addDay()->toDateString()])
+            ->assertSessionHas('error');
+
+        $this->assertSame(Order::STATUS_CONFIRMED, $order->fresh()->status);
+        $this->assertNull($order->fresh()->paid_at);
+    }
+
+    public function test_mark_paid_without_a_date_uses_now(): void
+    {
+        $order = $this->order(Order::STATUS_CONFIRMED);
+
+        $this->actingAs($this->staff())->post(route('staff.orders.paid', $order))->assertSessionHas('success');
+
+        $this->assertSame(now()->toDateString(), $order->fresh()->paid_at->toDateString());
+    }
+
     public function test_steps_cannot_be_skipped(): void
     {
         $staff = $this->staff();

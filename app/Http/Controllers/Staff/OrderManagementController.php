@@ -12,6 +12,7 @@ use App\Support\ContactInfo;
 use App\Support\IngredientIcon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -164,9 +165,25 @@ class OrderManagementController extends Controller
         return back()->with(...$outcome);
     }
 
-    public function markPaid(Order $order): RedirectResponse
+    public function markPaid(Request $request, Order $order): RedirectResponse
     {
-        $outcome = DB::transaction(function () use ($order) {
+        $validator = Validator::make($request->all(), [
+            'paid_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today', 'after_or_equal:'.$order->created_at->toDateString()],
+        ], [
+            'paid_on.date_format' => 'Tanggal pembayaran tidak valid.',
+            'paid_on.before_or_equal' => 'Tanggal pembayaran tidak boleh melewati hari ini.',
+            'paid_on.after_or_equal' => 'Tanggal pembayaran tidak boleh sebelum pesanan dibuat.',
+        ]);
+
+        if ($validator->fails()) {
+            return back()->with('error', $validator->errors()->first());
+        }
+
+        // The staff member picks the day the money came in; the clock time stays "now".
+        $paidOn = $validator->validated()['paid_on'] ?? null;
+        $paidAt = $paidOn ? now()->setDateFrom(Carbon::createFromFormat('Y-m-d', $paidOn)) : now();
+
+        $outcome = DB::transaction(function () use ($order, $paidAt) {
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
 
             if ($order->isCancelled()) {
@@ -181,9 +198,9 @@ class OrderManagementController extends Controller
                 return ['info', "Pesanan #{$order->order_number} sudah ditandai dibayar sebelumnya."];
             }
 
-            $order->update(['status' => Order::STATUS_PAID, 'paid_at' => now()]);
+            $order->update(['status' => Order::STATUS_PAID, 'paid_at' => $paidAt]);
 
-            return ['success', "Pesanan #{$order->order_number} ditandai sudah dibayar. Halaman tracking pembeli ikut berubah."];
+            return ['success', "Pesanan #{$order->order_number} ditandai sudah dibayar pada ".$paidAt->locale('id')->translatedFormat('j F Y').'. Halaman tracking pembeli ikut berubah.'];
         });
 
         return back()->with(...$outcome);

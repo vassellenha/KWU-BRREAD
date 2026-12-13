@@ -502,12 +502,23 @@
 
                                     {{-- MARK PAID BUTTON --}}
                                     @if ($order->isConfirmed())
-                                        <form method="POST" action="{{ route('staff.orders.paid', $order) }}" data-confirm="Pesanan #{{ $order->order_number }} ditandai sudah dibayar dan halaman tracking pembeli ikut berubah." data-confirm-title="Tandai sudah dibayar?" data-confirm-label="Ya, sudah dibayar" data-cancel-label="Kembali">
+                                        <form method="POST" action="{{ route('staff.orders.paid', $order) }}" class="inline-flex items-stretch overflow-hidden rounded-full bg-sky-700 shadow-sm transition-shadow focus-within:ring-2 focus-within:ring-sky-400/60" data-confirm="Pesanan #{{ $order->order_number }} ditandai sudah dibayar dan halaman tracking pembeli ikut berubah." data-confirm-title="Tandai sudah dibayar?" data-confirm-label="Ya, sudah dibayar" data-cancel-label="Kembali">
                                             @csrf
+                                            <label for="paid-{{ $order->id }}" class="sr-only">Tanggal pembayaran</label>
+                                            <input
+                                                id="paid-{{ $order->id }}"
+                                                type="date"
+                                                name="paid_on"
+                                                value="{{ now()->toDateString() }}"
+                                                min="{{ $order->created_at->toDateString() }}"
+                                                max="{{ now()->toDateString() }}"
+                                                class="w-[7.75rem] border-0 bg-white/95 px-1.5 py-1 font-label-md text-[11px] text-on-surface focus:outline-none focus:ring-0"
+                                                title="Tanggal pembayaran, tampil di halaman tracking pembeli"
+                                            >
                                             <button
                                                 type="submit"
-                                                class="press-scale inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-700 text-white hover:bg-sky-800 font-label-md text-[11px] font-semibold shadow-sm transition-colors"
-                                                title="Tandai pesanan sudah dibayar"
+                                                class="press-scale inline-flex items-center gap-1 px-2.5 py-1 text-white hover:bg-sky-800 font-label-md text-[11px] font-semibold transition-colors"
+                                                title="Tandai pesanan sudah dibayar pada tanggal ini"
                                             >
                                                 <span class="material-symbols-outlined text-[14px] shrink-0">payments</span>
                                                 <span>Sudah Dibayar</span>
